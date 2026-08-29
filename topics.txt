@@ -1,0 +1,10 @@
+# Ek line = ek din. Upar wali line pehle jaayegi.
+# Post hone ke baad line apne aap hat jaati hai (posted.md me chali jaati hai).
+# '#' se shuru hone wali lines skip hoti hain.
+
+Bharat me electric vehicles ka future
+UPI ne India ki economy kaise badli
+Ghar baithe stock market kaise samjhein
+Indian Railways ki loco maintenance kaise hoti hai
+Startup India registration ka poora process
+AI se chhote business kaise faayda utha sakte hain
