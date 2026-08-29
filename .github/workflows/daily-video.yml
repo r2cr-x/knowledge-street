@@ -1,0 +1,73 @@
+name: Daily NotebookLM video
+
+on:
+  schedule:
+    # 03:30 UTC = 09:00 IST. GitHub cron hamesha UTC me hota hai.
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Aaj ka topic (khali chhodo to topics.txt se uthega)"
+        required: false
+        type: string
+      keep_topic:
+        description: "Topic ko topics.txt se mat hatao (testing)"
+        required: false
+        type: boolean
+        default: false
+      style:
+        description: "Video style"
+        required: false
+        default: auto
+        type: choice
+        options: [auto, classic, whiteboard, kawaii, anime, watercolor, retro-print, heritage, paper-craft]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-video
+  cancel-in-progress: false
+
+jobs:
+  make-video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install notebooklm CLI
+        run: pip install --upgrade notebooklm-py
+
+      - name: Make the video
+        env:
+          NOTEBOOKLM_AUTH_JSON: ${{ secrets.NOTEBOOKLM_AUTH_JSON }}
+          LANG_CODE: hi
+          VIDEO_FORMAT: explainer
+          VIDEO_STYLE: ${{ inputs.style || 'auto' }}
+          TOPIC_OVERRIDE: ${{ inputs.topic }}
+          KEEP_TOPIC: ${{ inputs.keep_topic && '1' || '' }}
+        run: python scripts/make_video.py
+
+      - name: Video + material download ke liye rakho
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-${{ github.run_number }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: ignore
+
+      - name: Topic rotation commit
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add topics.txt done.md
+          git diff --staged --quiet || git commit -m "video banaya: $(date -u +%F)"
+          git push
